@@ -57,27 +57,29 @@
 
   <!-- ============ THE LAW banner ============ -->
   <g>
-    <rect x="40" y="100" width="1120" height="50" rx="8" fill="#22303C"/>
-    <rect x="58" y="112" width="2.5" height="26" fill="#D9A05B"/>
-    <rect x="64" y="112" width="5" height="26" fill="#D9A05B"/>
-    <text x="84" y="120" font-size="9.5" letter-spacing="2" fill="#D9A05B">THE ONE LAW</text>
-    <text x="84" y="141" font-size="17" font-weight="bold" fill="#FFFFFF">NO STATE TRANSITION WITHOUT EVIDENCE</text>
-    <line x1="756" y1="112" x2="756" y2="138" stroke="#4A5866" stroke-width="1"/>
-    <text x="780" y="120" font-size="9.5" letter-spacing="2" fill="#D9A05B">THE ONE WRITER</text>
-    <text x="780" y="140" font-size="15" font-weight="bold" fill="#FFFFFF">CONDUCTOR — sole writer of the work order</text>
+    <rect x="40" y="96" width="1120" height="50" rx="8" fill="#22303C"/>
+    <rect x="58" y="108" width="2.5" height="26" fill="#D9A05B"/>
+    <rect x="64" y="108" width="5" height="26" fill="#D9A05B"/>
+    <text x="84" y="116" font-size="9.5" letter-spacing="2" fill="#D9A05B">THE ONE LAW</text>
+    <text x="84" y="137" font-size="17" font-weight="bold" fill="#FFFFFF">NO STATE TRANSITION WITHOUT EVIDENCE</text>
+    <line x1="756" y1="108" x2="756" y2="134" stroke="#4A5866" stroke-width="1"/>
+    <text x="780" y="116" font-size="9.5" letter-spacing="2" fill="#D9A05B">THE ONE WRITER</text>
+    <text x="780" y="136" font-size="15" font-weight="bold" fill="#FFFFFF">CONDUCTOR — sole writer of the work order</text>
   </g>
 
   <!-- ============ connectors (drawn under the nodes) ============ -->
   <g fill="none">
-    <!-- user intent -> conductor -->
-    <line x1="600" y1="212" x2="600" y2="226" stroke="#22303C" stroke-width="1.8" marker-end="url(#m-ink)"/>
+    <!-- human/user: 1) intent -> conductor -->
+    <line x1="600" y1="214" x2="600" y2="226" stroke="#22303C" stroke-width="1.8" marker-end="url(#m-ink)"/>
     <!-- conductor -> route strip -> work order (writes) -->
     <line x1="600" y1="348" x2="600" y2="354" stroke="#0E7568" stroke-width="2" marker-end="url(#m-teal)"/>
     <line x1="600" y1="398" x2="600" y2="418" stroke="#0E7568" stroke-width="2.5" marker-end="url(#m-teal)"/>
     <!-- roster -> conductor (reads) -->
     <line x1="380" y1="292" x2="418" y2="292" stroke="#6E7B87" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m-mut)"/>
-    <!-- human -> conductor (approvals / decisions) -->
-    <path d="M 950 230 H 810 V 262 H 782" stroke="#22303C" stroke-width="1.5" marker-end="url(#m-ink)"/>
+    <!-- human/user: 2) decisions -> conductor (approvals, caps, blockers) -->
+    <path d="M 960 214 V 262 H 782" stroke="#22303C" stroke-width="1.5" marker-end="url(#m-ink)"/>
+    <!-- conductor -> human/user: completion / notify back (projection) -->
+    <path d="M 780 240 H 920 V 215" stroke="#6E7B87" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m-mut)"/>
     <!-- on approval the conductor executes here: dispatches its workers -->
     <path d="M 780 326 H 850 V 718" stroke="#0E7568" stroke-width="2" marker-end="url(#m-teal)"/>
     <!-- workers -> evidence (write, immutable) -->
@@ -89,10 +91,11 @@
   </g>
 
   <!-- connector labels -->
-  <text x="705" y="198" font-size="9.5" fill="#7A7264">intent gate — announced, correctable</text>
+  <text x="612" y="225" font-size="9.5" fill="#7A7264">intent gate — announced, correctable</text>
   <text x="612" y="413" font-size="10" fill="#0E7568" font-weight="bold">writes · transitions state</text>
   <text x="399" y="285" font-size="9.5" fill="#6E7B87" text-anchor="middle">reads</text>
-  <text x="828" y="223" font-size="10" fill="#22303C">approvals · decisions</text>
+  <text x="830" y="256" font-size="10" fill="#22303C">approvals · decisions</text>
+  <text x="788" y="234" font-size="9.5" fill="#6E7B87">completion · notify back</text>
   <text x="862" y="640" font-size="10.5" font-weight="bold" fill="#0E7568">on approval: executes here</text>
   <text x="862" y="658" font-size="9.5" fill="#7A7264">dispatch · brief + return contract</text>
   <g font-size="9.5" fill="#6E7B87">
@@ -103,22 +106,17 @@
     <text x="546" y="706">todo projection</text>
   </g>
 
-  <!-- ============ USER INTENT ============ -->
+  <!-- ============ HUMAN / USER — one person, two moments ============ -->
   <g>
-    <rect x="505" y="176" width="190" height="36" rx="18" fill="#FFFDF8" stroke="#22303C" stroke-width="1.5"/>
-    <text x="600" y="192" font-size="13" font-weight="bold" fill="#22303C" text-anchor="middle">USER INTENT</text>
-    <text x="600" y="206" font-size="9.5" fill="#7A7264" text-anchor="middle">research · implementation · fix · …</text>
-  </g>
-
-  <!-- ============ HUMAN (small side node) ============ -->
-  <g>
-    <rect x="950" y="176" width="210" height="90" rx="8" fill="#FFFDF8" stroke="#D9CFBC" stroke-width="1"/>
-    <rect x="950" y="184" width="4" height="74" fill="#A8641F"/>
-    <text x="970" y="198" font-size="13" font-weight="bold" fill="#22303C">HUMAN</text>
-    <text x="1042" y="198" font-size="10" font-style="italic" fill="#7A7264">few touchpoints</text>
-    <text x="970" y="218" font-size="11" fill="#22303C">plan approval · risk caps</text>
-    <text x="970" y="236" font-size="11" fill="#22303C">critical-path blockers</text>
-    <text x="970" y="254" font-size="11" fill="#22303C">budget</text>
+    <rect x="420" y="154" width="740" height="60" rx="8" fill="#FFFDF8" stroke="#D9CFBC" stroke-width="1"/>
+    <rect x="420" y="162" width="4" height="44" fill="#A8641F"/>
+    <text x="440" y="172" font-size="13" font-weight="bold" fill="#22303C">HUMAN / USER</text>
+    <text x="560" y="172" font-size="10" font-style="italic" fill="#7A7264">— at the keyboard · few touchpoints</text>
+    <line x1="810" y1="162" x2="810" y2="206" stroke="#D9CFBC" stroke-width="1"/>
+    <text x="440" y="190" font-size="10.5" font-weight="bold" fill="#22303C">1 · intent &#8594; conductor</text>
+    <text x="440" y="205" font-size="9.5" fill="#7A7264">research · implementation · investigation · evaluation · fix · open-ended</text>
+    <text x="826" y="190" font-size="10.5" font-weight="bold" fill="#22303C">2 · decisions</text>
+    <text x="826" y="205" font-size="9.5" fill="#22303C">plan approval · risk caps · critical blockers</text>
   </g>
 
   <!-- ============ CONDUCTOR (plans AND executes, in its own session) ============ -->
