@@ -5,6 +5,7 @@
 import { cpSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { generateAgents } from "./generate-agents.mjs";
 
 const src = join(fileURLToPath(new URL(".", import.meta.url)));
 const target = resolve(process.argv[2] ?? process.cwd());
@@ -18,9 +19,15 @@ cpSync(join(src, "protocols"), join(packDst, "protocols"), { recursive: true });
 cpSync(join(src, "templates"), join(packDst, "templates"), { recursive: true });
 cpSync(join(src, "chains.json"), join(packDst, "chains.json"));
 cpSync(join(src, "routes.md"), join(packDst, "routes.md"));
+cpSync(join(src, "generate-agents.mjs"), join(packDst, "generate-agents.mjs"));
+cpSync(join(src, "skills", "model-chains"), join(target, ".opencode", "skills", "model-chains"), { recursive: true });
 cpSync(join(src, "conductor.md"), join(agentsDst, "conductor.md"));
+
+const generatedAgents = generateAgents(target);
 
 console.log(`\nInstalled into ${join(target, ".opencode")}`);
 console.log("Pack resources: .opencode/oh-my-openchamber/");
 console.log("Selectable agent: .opencode/agents/conductor.md");
+console.log("Generated persona agents: .opencode/agents/");
+for (const agent of generatedAgents) console.log(`  - ${agent}`);
 console.log('Start a session with the "conductor" agent, then "make this session a Lead".');

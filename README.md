@@ -9,7 +9,7 @@ Where [OmO](https://omo.dev) built its own orchestration machine, oh-my-opencham
 
 - **One truth:** `.openchamber/orders/<slug>.md` — versioned, reviewable, compaction-safe. The conductor is its only writer.
 - **One law:** no state transition without evidence. Workers write immutable evidence files; the conductor writes summary + path.
-- **Seven personas:** `seeker` (codebase/docs overlays), `worker` (quick/low/high/deep tier overlays), `artist`, `writer`, `academic`, `architect`, `inspector` (plan-review/execution-review overlays). No model ids live in persona files; `chains.json` resolves them per route.
+- **Seven personas:** `seeker` (codebase/docs overlays), `worker` (quick/low/high/deep tier overlays), `artist`, `writer`, `academic`, `architect`, `inspector` (plan-review/execution-review overlays), installed both as doctrine files and as thin dispatchable subagents whose models are resolved from `chains.json` at install time. No model ids live in persona files; `chains.json` resolves them per route.
 - **Routing metadata:** `routes.md` holds selection gates separately from persona doctrine; routes may carry task-specific `skills`, and every worker returns through `templates/return-contract.md`.
 - **Four state protocols:** `draft`, `approved`, `running`, `completion`. Planning and execution are phases of one work order, not separate skills.
 - **Autonomy:** execution runs in the conductor's own session — no goal mode, no continuation session (ADR-0002). The continuation rule and the work order carry the state; humans are involved only for risk, unresolved blockers, or completion.
@@ -42,7 +42,7 @@ git clone https://github.com/TauNeutrino/oh-my-openchamber
 node oh-my-openchamber/install.mjs /path/to/your/project
 ```
 
-Model chains live in `chains.json` — edit the rungs to the providers you actually have.
+Model chains live in `chains.json` — edit the rungs to the providers you actually have. The installer also generates the seven personas as dispatchable subagents under `.opencode/agents/` (one file per route, models resolved from `chains.json` at install time).
 
 ## Status
 
