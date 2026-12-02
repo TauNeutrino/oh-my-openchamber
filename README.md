@@ -42,7 +42,11 @@ git clone https://github.com/TauNeutrino/oh-my-openchamber
 node oh-my-openchamber/install.mjs /path/to/your/project
 ```
 
-Model chains live in `chains.json` — edit the rungs to the providers you actually have. The installer also generates the seven personas as dispatchable subagents under `.opencode/agents/` (one file per route, models resolved from `chains.json` at install time).
+Model chains live in `chains.json` — edit the rungs to the providers you actually have.
+
+**Update:** `git pull` this repository, then re-run `node install.mjs /path/to/your/project`.
+The update refreshes conductor, personas, protocols, templates, routes, the skill and the
+generated persona agents — your existing `chains.json` is preserved as project configuration. The installer also generates the seven personas as dispatchable subagents under `.opencode/agents/` (one file per route, models resolved from `chains.json` at install time).
 
 ## Status
 
