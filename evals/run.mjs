@@ -257,20 +257,25 @@ async function runCaseOnce(project, casex, opts) {
       // whatever transcript already exists (diagnostics stay useful; the
       // timeout flag keeps the case in the exit-2 category).
       await apiCall(project, "post", `/api/session/${sessionId}/interrupt`, {}).catch(() => {});
-      await sleep(POLL_INTERVAL_MS);
-      try {
-        const messages = await fetchMessages(project, sessionId);
-        if (messages.some((m) => m?.type === "assistant")) {
-          const transcript = extractTranscript(messages);
-          result.transcript = transcript;
-          result.checks = await runChecks(casex.expect ?? {}, transcript, {
-            chains: opts.chains,
-            packRoot,
-            bannedAgents: opts.bannedAgents,
-          });
+      // The idle event and message persistence take a moment after the
+      // interrupt; poll briefly for a usable transcript.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        await sleep(POLL_INTERVAL_MS);
+        try {
+          const messages = await fetchMessages(project, sessionId);
+          if (messages.some((m) => m?.type === "assistant")) {
+            const transcript = extractTranscript(messages);
+            result.transcript = transcript;
+            result.checks = await runChecks(casex.expect ?? {}, transcript, {
+              chains: opts.chains,
+              packRoot,
+              bannedAgents: opts.bannedAgents,
+            });
+            break;
+          }
+        } catch {
+          // transcript unavailable after interrupt — diagnostics stay at the wait error
         }
-      } catch {
-        // transcript unavailable after interrupt — diagnostics stay at the wait error
       }
       result.durationMs = Date.now() - started;
       return result;
