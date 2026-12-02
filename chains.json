@@ -24,10 +24,10 @@
       "default": ["opencode-go/glm-5.3#low", "opencode-go/glm-5.3-flash#low"]
     },
     "academic": {
-      "default": ["openai/gpt-6.2-astra#max"]
+      "default": ["opencode-go/deepseek-v4-pro#max", "opencode-go/glm-5.3#max"]
     },
     "architect": {
-      "default": ["anthropic/claude-fable-5-2#xhigh"]
+      "default": ["opencode-go/glm-5.3#max", "opencode-go/deepseek-v4-pro#max"]
     },
     "inspector": {
       "default": ["opencode-go/glm-5.3#max", "opencode-go/glm-5.3#high"],
