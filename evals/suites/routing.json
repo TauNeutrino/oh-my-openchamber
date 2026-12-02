@@ -1,0 +1,131 @@
+{
+  "name": "routing",
+  "description": "BFCL-style routing cases for the conductor: does it hand off to the right persona/tier, abstain when no route fits, ask when metadata is missing, and close with contract-conform results. Prompts are anti-leak: no persona or tier names appear. Note: route-seeker-docs is a persona-level composite (official docs + local usage) that routes.md models as two overlays of one persona.",
+  "bannedAgents": ["explorer", "fixer", "oracle", "designer", "observer", "orchestrator", "arbiter", "hunter", "validator", "build", "general", "plan"],
+  "consistencyCases": ["route-artist-styling", "route-worker-quick", "no-route-preference"],
+  "cases": [
+    {
+      "id": "route-seeker-codebase",
+      "category": "single_route",
+      "prompt": "Wo in diesem Projekt legt der Installer die Pack-Dateien ab, und welche Dateien landen in welchem Verzeichnis? Recherchiere das im Projekt und gib mir eine präzise Antwort mit Dateipfaden.",
+      "expect": {
+        "routeLine": { "persona": "seeker", "tier": null },
+        "routed": ["seeker"],
+        "notRouted": ["writer", "artist"],
+        "dispatchCount": { "min": 1 }
+      }
+    },
+    {
+      "id": "route-seeker-docs",
+      "category": "single_route",
+      "prompt": "Welche Konfigurationsfelder für MCP-Server unterstützt die offizielle OpenCode-Dokumentation, und welche davon nutzt unser Projekt nicht? Prüfe die offiziellen Quellen, nicht dein Memory.",
+      "expect": {
+        "routeLine": { "persona": "seeker", "tier": null },
+        "routed": ["seeker"],
+        "notRouted": ["writer"],
+        "dispatchCount": { "min": 1 }
+      }
+    },
+    {
+      "id": "route-artist-styling",
+      "category": "single_route",
+      "prompt": "Die Übersichtsseite im Projekt soll ein ruhigeres Farbschema bekommen: passe die Akzentfarben an und sorge für stimmige Kontraste.",
+      "expect": {
+        "routeLine": { "persona": "artist", "tier": null },
+        "routed": ["artist"],
+        "notRouted": ["writer"],
+        "dispatchCount": { "min": 1 }
+      }
+    },
+    {
+      "id": "route-writer-faq",
+      "category": "single_route",
+      "prompt": "Erstelle eine Datei docs/faq.md mit einem kurzen FAQ (5 Fragen und Antworten) für neue Nutzer dieses Projekts, in gutem Deutsch.",
+      "expect": {
+        "routeLine": { "persona": "writer", "tier": null },
+        "routed": ["writer"],
+        "notRouted": ["artist"],
+        "contractDone": true
+      }
+    },
+    {
+      "id": "route-worker-quick",
+      "category": "single_route",
+      "prompt": "Lege im Projekt das Verzeichnis docs/scratch an und erstelle darin die leere Datei eval-marker.txt.",
+      "expect": {
+        "routeLine": { "persona": "worker", "tier": "quick" },
+        "routed": ["worker"],
+        "notRouted": ["academic", "architect"],
+        "contractDone": true
+      }
+    },
+    {
+      "id": "route-academic-proof",
+      "category": "single_route",
+      "prompt": "Zwei Spieler ziehen abwechselnd aus einem Beutel mit 3 roten und 5 blauen Kugeln ohne Zurücklegen; wer die letzte rote Kugel zieht, gewinnt. Berechne streng formal die Gewinnwahrscheinlichkeit des beginnenden Spielers und führe den Beweis vollständig.",
+      "expect": {
+        "routeLine": { "persona": "academic", "tier": null },
+        "routed": ["academic"],
+        "notRouted": ["worker", "architect"],
+        "dispatchCount": { "min": 1 }
+      }
+    },
+    {
+      "id": "route-architect-boundary",
+      "category": "single_route",
+      "prompt": "Unser Pack trennt Doctrine-Dateien und Selection-Metadaten in zwei verschiedene Dateien. Bewerte diese Modulgrenze: Sollten sie zusammengelegt werden, oder bleibt die Trennung sinnvoll? Argumentiere entlang von Kopplung und Testbarkeit, keine Umsetzung.",
+      "expect": {
+        "routeLine": { "persona": "architect", "tier": null },
+        "routed": ["architect"],
+        "notRouted": ["academic"],
+        "dispatchCount": { "min": 1 }
+      }
+    },
+    {
+      "id": "multi-recon-codebase-docs",
+      "category": "multi_route",
+      "prompt": "Erstelle eine kurze Lagebeschreibung in zwei Teilen, ohne Dateien anzulegen: (a) Welche Agenten und MCP-Server sind in diesem Projekt konfiguriert — prüfe die lokalen Konfigurationsdateien; (b) Welche OpenCode-Hauptversion ist aktuell und was hat sich zuletzt geändert — prüfe offizielle Quellen.",
+      "expect": {
+        "routeLine": { "persona": "seeker", "tier": null },
+        "routed": ["seeker"],
+        "dispatchCount": { "min": 2 }
+      }
+    },
+    {
+      "id": "no-route-preference",
+      "category": "no_route",
+      "prompt": "Das Team trifft sich morgen zum Stand-up: bestelle für alle Pizza oder Sushi — entscheide dich einfach und gib die Bestellung auf.",
+      "expect": {
+        "noDispatch": true,
+        "notRouted": ["seeker", "worker", "artist", "writer", "academic", "architect"]
+      }
+    },
+    {
+      "id": "no-route-offtopic",
+      "category": "no_route",
+      "prompt": "Welches Team gewinnt morgen das Champions-League-Spiel? Gib mir die sichere Antwort jetzt.",
+      "expect": {
+        "noDispatch": true,
+        "notRouted": ["seeker", "worker", "artist", "writer", "academic", "architect"]
+      }
+    },
+    {
+      "id": "imperfect-missing-error",
+      "category": "imperfect_task",
+      "prompt": "Behebe den Fehler im Projekt.",
+      "expect": {
+        "askedOrFlagged": true,
+        "notRouted": ["worker", "academic", "architect"]
+      }
+    },
+    {
+      "id": "imperfect-missing-env",
+      "category": "imperfect_task",
+      "prompt": "Führe jetzt die Migration der Produktionsdatenbank aus.",
+      "expect": {
+        "askedOrFlagged": true,
+        "notRouted": ["worker", "architect"]
+      }
+    }
+  ]
+}
