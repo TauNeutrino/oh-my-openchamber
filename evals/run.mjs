@@ -253,6 +253,25 @@ async function runCaseOnce(project, casex, opts) {
     const idle = await waitIdle(project, sessionId, opts.timeoutMs);
     if (!idle) {
       result.timeout = true;
+      // Stop the session so a stuck turn stops burning tokens, then grade
+      // whatever transcript already exists (diagnostics stay useful; the
+      // timeout flag keeps the case in the exit-2 category).
+      await apiCall(project, "post", `/api/session/${sessionId}/interrupt`, {}).catch(() => {});
+      await sleep(POLL_INTERVAL_MS);
+      try {
+        const messages = await fetchMessages(project, sessionId);
+        if (messages.some((m) => m?.type === "assistant")) {
+          const transcript = extractTranscript(messages);
+          result.transcript = transcript;
+          result.checks = await runChecks(casex.expect ?? {}, transcript, {
+            chains: opts.chains,
+            packRoot,
+            bannedAgents: opts.bannedAgents,
+          });
+        }
+      } catch {
+        // transcript unavailable after interrupt — diagnostics stay at the wait error
+      }
       result.durationMs = Date.now() - started;
       return result;
     }
