@@ -2,7 +2,7 @@
 // oh-my-openchamber installer (v2) — cross-platform (Windows, Linux, macOS).
 // Needs only Node.js: `node install.mjs [target-dir]`  (default: current directory)
 // Or let an LLM agent install it — see README.
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateAgents } from "./generate-agents.mjs";
@@ -28,6 +28,30 @@ if (existsSync(join(packDst, "chains.json"))) {
 }
 cpSync(join(src, "skills", "model-chains"), join(target, ".opencode", "skills", "model-chains"), { recursive: true });
 cpSync(join(src, "conductor.md"), join(agentsDst, "conductor.md"));
+
+// Pin the installed conductor to its chains.json rung. Without a `model:` in
+// frontmatter the session falls back to the account's default/recents model —
+// a random free-tier model that does not carry the doctrine. The conductor is a
+// behavior-critical chain and must run on its first rung.
+try {
+  const chains = JSON.parse(readFileSync(join(packDst, "chains.json"), "utf8"));
+  const rung = Array.isArray(chains.conductor) ? chains.conductor[0] : null;
+  if (typeof rung === "string" && /^[\w.-]+\/[\w.-]+(#\w+)?$/.test(rung)) {
+    const conductorPath = join(agentsDst, "conductor.md");
+    let md = readFileSync(conductorPath, "utf8");
+    const headEnd = md.indexOf("\n---", 4);
+    const head = md.slice(0, headEnd < 0 ? undefined : headEnd);
+    if (/^model:\s*\S/m.test(head)) {
+      md = md.replace(/^model:\s*\S.*$/m, `model: ${rung}`);
+    } else {
+      md = md.replace(/^---\n/, `---\nmodel: ${rung}\n`);
+    }
+    writeFileSync(conductorPath, md);
+    console.log(`Conductor model pinned to chains rung: ${rung}`);
+  }
+} catch {
+  // chains.json missing/unparsable in a partially installed project: leave unpinned
+}
 
 const generatedAgents = generateAgents(target);
 
