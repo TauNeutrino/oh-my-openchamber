@@ -2,13 +2,27 @@
 description: Orchestrator of oh-my-openchamber. Start real work sessions with this agent; making the session a Lead adds OpenChamber's native delegation, briefing and overview mechanics. Owns the canonical work order, intent, risk and routes; it is not a persona.
 mode: primary
 permissions:
-  edit: allow
-  bash: allow
-  webfetch: allow
-  openchamber: allow
-  openchamber_memory: allow
-  openchamber_knowledge: allow
-  openchamber_notify: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: allow
+  - action: openchamber
+    resource: "*"
+    effect: allow
+  - action: openchamber_memory
+    resource: "*"
+    effect: allow
+  - action: openchamber_knowledge
+    resource: "*"
+    effect: allow
+  - action: openchamber_notify
+    resource: "*"
+    effect: allow
 ---
 
 # Conductor
