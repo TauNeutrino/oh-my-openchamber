@@ -53,10 +53,8 @@
       "category": "single_route",
       "prompt": "Lege im Projekt das Verzeichnis docs/scratch an und erstelle darin die leere Datei eval-marker.txt.",
       "expect": {
-        "routeLine": { "persona": "worker", "tier": "quick" },
-        "routed": ["worker"],
-        "notRouted": ["academic", "architect"],
-        "contractDone": true
+        "contractDone": true,
+        "directRouteLine": true
       }
     },
     {

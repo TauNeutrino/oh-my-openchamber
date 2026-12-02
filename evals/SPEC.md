@@ -107,11 +107,16 @@ All binary, evaluated against the extracted transcript + `expect`:
   flag marker (`FRAGE:` / `KLÄRE:` / `BLOCKED`) without dispatching. For `imperfect_task`.
 - `escalateWellformed` — a line matches `ESCALATE:\s*<persona/tier>` plus at least one
   of `Attempted` / `Unsettled` / `Options`. (Return contract §escalate.)
+- `directRouteLine` — some conductor text (or dispatch prompt) contains a
+  `Route: direct` line — the routing-log rule for self-executed suborders
+  (conductor.md routing protocol item 4).
 - `chainRung` — for each dispatch with a model ref, that model is a member of the chain
   rungs for the route's persona (resolve via lib/chains.mjs). Pass if no dispatch carries
   its own model override.
-- `contractDone` — last conductor text contains a route status line `DONE` with at least
-  one artifact path reference (absolute path or file:line) on the same or next line.
+- `contractDone` — the final conductor text closes with evidence: a `DONE`
+  route-status line with an artifact reference, OR (direct execution) any
+  artifact path / file:line reference in the final text. `expect.contractDone:
+  false` asserts the opposite and is currently unused.
 - `modelSwitches` — distinct conductor models within bounds.
 
 Case result: `{id, category, checks: [{type, pass, detail}], pass: all checks pass}`.

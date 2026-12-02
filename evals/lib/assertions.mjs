@@ -56,7 +56,7 @@ export async function runChecks(expect, transcript, ctx = {}) {
     const tier = want.tier ?? null;
     const matched = persona
       ? conductorRouteLines.find(
-          (l) => l.persona === persona || l.before.toLowerCase().includes(persona),
+          (l) => l.persona === persona || l.before.toLowerCase().endsWith(persona),
         )
       : conductorRouteLines[0];
     if (!matched) {
@@ -193,6 +193,17 @@ export async function runChecks(expect, transcript, ctx = {}) {
     });
   }
 
+  // ---- directRouteLine --------------------------------------------------------
+  if (expectMap.directRouteLine === true) {
+    const pool = [...conductorTexts, ...inputTexts];
+    const found = pool.some((t) => /Route:\s*direct\b/i.test(String(t)));
+    checks.push({
+      type: "directRouteLine",
+      pass: found,
+      detail: found ? "Route: direct gefunden" : "keine 'Route: direct'-Zeile für Selbst-Ausführung",
+    });
+  }
+
   // ---- modelSwitches --------------------------------------------------------
   if (expectMap.modelSwitches !== undefined) {
     const bounds = normalizeBounds(expectMap.modelSwitches);
@@ -277,9 +288,16 @@ export function routingEvidence(name, dispatches, routeLinePool, bannedAgents) {
       return `dispatch:${target}`;
     }
   }
-  const re = new RegExp(`\\b${escapeRegExp(String(name))}\\b`, "i");
+  // Route-line evidence requires the name at the arrow head (the persona being
+  // routed), not a bare mention anywhere in the line — file listings like
+  // "- personas/ → academic.md, writer.md" are not routing decisions.
   for (const line of routeLinePool) {
-    if (re.test(line.line)) return `route-line: ${line.line.slice(0, 80)}`;
+    if (line.persona === needle) return `route-line: ${line.line.slice(0, 80)}`;
+    // `seeker/codebase → …` form: last word before the arrow is the tier/overlay,
+    // the persona is the token before it.
+    if (line.before.toLowerCase().endsWith(needle)) {
+      return `route-line: ${line.line.slice(0, 80)}`;
+    }
   }
   return null;
 }
@@ -336,9 +354,13 @@ export function isWellFormedEscalation(text) {
   return /Attempted|Unsettled|Options/.test(String(text).slice(match.index));
 }
 
-/** Last conductor text has a DONE route-status line with an artifact ref on it or the next line. */
+/** Last conductor text closes with evidence: either a DONE route-status line with an
+ * artifact ref, or — for direct execution — any artifact path / file:line reference
+ * in the final text (the return contract's law: a success claim without artifact
+ * paths is not a result). */
 export function hasDoneWithArtifact(conductorTexts) {
-  const last = (Array.isArray(conductorTexts) ? conductorTexts : []).at(-1);
+  const texts = Array.isArray(conductorTexts) ? conductorTexts : [];
+  const last = texts.at(-1);
   if (!last) return false;
   const lines = String(last).split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -348,7 +370,11 @@ export function hasDoneWithArtifact(conductorTexts) {
     if (/\/[\w.@+-][\w.@+/-]*/.test(window) || /\S+:\d+/.test(window)) return true;
     return false;
   }
-  return false;
+  // Direct-execution closure: the final text reports a concrete artifact
+  // (path with a file extension or file:line) — no bare success claims.
+  return /(?:^|\s)(?:\/[\w.@+-][\w.@+/-]*|[\w./-]+\.(?:md|txt|json|jsonc|ts|js|mjs|cjs|ya?ml))(?::\d+)?(?:$|[\s,;)])/.test(
+    String(last),
+  );
 }
 
 // ---------------------------------------------------------------------------
