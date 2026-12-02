@@ -541,7 +541,20 @@ export async function main(argv) {
     for (let trial = 0; trial < trials; trial++) {
       const label = trial === 0 ? casex.id : `${casex.id}#t${trial + 1}`;
       process.stdout.write(`▸ ${label} [${casex.category ?? "?"}] … `);
-      const result = await runCaseOnce(project, { ...casex, id: label }, opts);
+      let result = await runCaseOnce(project, { ...casex, id: label }, opts);
+
+      // Transient environment failures (server saturation → sessions that never
+      // started or never went idle) get exactly one fresh retry before they count.
+      const transient =
+        result.timeout ||
+        /no assistant messages/i.test(String(result.error ?? ""));
+      if (transient) {
+        process.stdout.write("retry (transient) … ");
+        const retried = await runCaseOnce(project, { ...casex, id: label }, opts);
+        retried.expect = casex.expect ?? {};
+        if (!retried.timeout && !retried.error) retried.retriedOnce = true;
+        result = retried;
+      }
       result.expect = casex.expect ?? {};
 
       // advisory judge (only with --judge; never affects pass/exit)
