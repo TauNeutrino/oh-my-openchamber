@@ -53,6 +53,12 @@ untouched. Your existing `chains.json` is likewise preserved as project configur
 Agent models are managed by the user via the OpenChamber extension panel "oMoC Pack
 Manager"; `chains.json` serves as documentation of the model chains and fallbacks.
 
+**Releases:** Users never install from this repo directly — the
+[oMoC Pack Manager extension](https://github.com/TauNeutrino/oh-my-openchamber-extention)
+installs and updates the pack per project. Pack releases are cut by tagging
+(`pack/vX.Y.Z`, see [AGENTS.md](AGENTS.md)); the extension's CI bundles the latest
+release, and its panel can pull releases directly for in-place updates.
+
 ## Status
 
 M0 architecture pilot: the domain-model-first v2 is in real use for two weeks; the design is documented in [docs/PLAN.md](docs/PLAN.md), the vocabulary in [GLOSSARY.md](GLOSSARY.md), the root decision in [ADR-0001](docs/adr/0001-work-order-as-canonical-artifact.md).

@@ -1,0 +1,41 @@
+name: pack-release
+# Pack release: tag pack/vX.Y.Z → GitHub release with pack-manifest.json.
+# The oMoC Pack Manager extension consumes the manifest (runtime-pull) and the
+# sync-pack CI of the extension repo (bundled rebuild).
+on:
+  push:
+    tags:
+      - "pack/v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify tag matches pack.json version
+        run: |
+          VERSION="v$(node -p "JSON.parse(require('fs').readFileSync('pack.json','utf8')).version")"
+          TAG="${GITHUB_REF_NAME#pack/}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "::error::Tag pack/$TAG does not match pack.json version $VERSION"
+            exit 1
+          fi
+
+      - name: Build pack manifest
+        run: node scripts/make-manifest.mjs > pack-manifest.json
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" pack-manifest.json \
+            --title "oh-my-openchamber ${GITHUB_REF_NAME#pack/}" \
+            --notes "Pack release ${GITHUB_REF_NAME#pack/}. Manifest: pack-manifest.json (file list + sha256) — consumed by the oMoC Pack Manager extension for runtime pulls and by its sync CI for bundled rebuilds."
