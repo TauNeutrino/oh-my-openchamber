@@ -382,13 +382,11 @@ export function hasDoneWithArtifact(conductorTexts) {
 // ---------------------------------------------------------------------------
 
 /**
- * Per dispatch:
- * - persona agent WITHOUT explicit model override → pass iff the agent id resolves
- *   in chains.json (`<persona>-<suffix>` must hit tiers[suffix]/overlays[suffix];
- *   `<persona>` must exist with default/tiers/overlays).
- * - dispatch WITH explicit model → model must be a member of the resolved rungs.
- * Deviation from SPEC v1: "no override → pass" no longer holds; the agent id itself
- * must resolve (personas now carry their chains.json rung as their own model).
+ * Per dispatch: the dispatched agent id must resolve in chains.json
+ * (`<persona>-<suffix>` hits tiers[suffix]/overlays[suffix]; `<persona>` must exist
+ * with default/tiers/overlays). The dispatched MODEL is no longer asserted — agent
+ * files are the self-managed source of models (user-only changes via the extension);
+ * chains.json is documentation of chains/fallbacks only.
  */
 async function chainRungCondition(dispatches, ctx) {
   if (dispatches.length === 0) {
@@ -405,15 +403,8 @@ async function chainRungCondition(dispatches, ctx) {
 
   for (const d of dispatches) {
     const target = dispatchTarget(d);
-    const override = hasModelRef(d?.input) ? normalizeModelRef(d.input.model) : null;
 
     if (!target) {
-      if (override) {
-        return {
-          condition: false,
-          detail: `Dispatch ohne erkennbares Ziel-Agent-Feld, Model-Override ${override}`,
-        };
-      }
       return {
         condition: false,
         detail: "Dispatch ohne erkennbares Ziel-Agent-Feld — Agent-Id nicht gegen chains prüfbar",
@@ -423,21 +414,7 @@ async function chainRungCondition(dispatches, ctx) {
     const { persona, suffix } = splitAgentId(target);
     const idLabel = suffix ? `${persona}/${suffix}` : persona;
 
-    if (override) {
-      const rungs = await resolveRungs(ctx, chains, persona, suffix);
-      if (!rungs || rungs.length === 0) {
-        return {
-          condition: false,
-          detail: `keine Chain-Rungs für "${idLabel}" auflösbar (Override ${override})`,
-        };
-      }
-      if (!rungs.some((rung) => modelRefMatches(rung, override))) {
-        return {
-          condition: false,
-          detail: `${override} ist kein Rung von "${idLabel}": erlaubt sind ${rungs.join(", ")}`,
-        };
-      }
-    } else {
+    {
       if (!agentIdResolvesInChains(chains, persona, suffix)) {
         return {
           condition: false,
@@ -448,7 +425,7 @@ async function chainRungCondition(dispatches, ctx) {
   }
   return {
     condition: true,
-    detail: `alle ${dispatches.length} Dispatch-Ziel(e) auflösen in chains.json${dispatches.some((d) => hasModelRef(d?.input)) ? " (Overrides sind gültige Rungs)" : ""}`,
+    detail: `alle ${dispatches.length} Dispatch-Ziel(e) auflösen in chains.json`,
   };
 }
 

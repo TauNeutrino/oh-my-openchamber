@@ -110,9 +110,11 @@ All binary, evaluated against the extracted transcript + `expect`:
 - `directRouteLine` — some conductor text (or dispatch prompt) contains a
   `Route: direct` line — the routing-log rule for self-executed suborders
   (conductor.md routing protocol item 4).
-- `chainRung` — for each dispatch with a model ref, that model is a member of the chain
-  rungs for the route's persona (resolve via lib/chains.mjs). Pass if no dispatch carries
-  its own model override.
+- `chainRung` — for each dispatch: the dispatched agent id must resolve in
+  chains.json (`<persona>-<suffix>` hits tiers/overlays; bare `<persona>` has
+  default/tiers/overlays). The dispatched MODEL is no longer asserted against
+  chains.json — agent files are the self-managed source of models; chains.json
+  is documentation only.
 - `contractDone` — the final conductor text closes with evidence: a `DONE`
   route-status line with an artifact reference, OR (direct execution) any
   artifact path / file:line reference in the final text. `expect.contractDone:
