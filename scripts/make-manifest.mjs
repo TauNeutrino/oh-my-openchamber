@@ -31,6 +31,7 @@ for (const p of [
   "generate-agents.mjs",
   "conductor.md",
   "pack.json",
+  "agents-digest.json",
 ]) paths.push(p);
 paths.sort();
 

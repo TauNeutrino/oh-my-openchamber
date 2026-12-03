@@ -12,11 +12,13 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadChains, listPersonas, isModelRef } from './lib/chains.mjs';
+import { computeAgentDigests } from '../generate-agents.mjs';
 
 const AREA_CHAINS = 'chains.json';
 const AREA_ROUTES = 'routes.md';
 const AREA_CONTRACT = 'templates/return-contract.md';
 const AREA_CONDUCTOR = 'conductor.md';
+const AREA_DIGEST = 'agents-digest.json';
 
 const err = (msg) => ({ level: 'ERROR', msg });
 const warn = (msg) => ({ level: 'WARN', msg });
@@ -291,6 +293,36 @@ function checkConductor(root) {
 }
 
 // ---------------------------------------------------------------------------
+// Rule 5 — agents-digest.json (per-agent doctrine staleness contract)
+// ---------------------------------------------------------------------------
+
+function checkDigest(root) {
+  const file = path.join(root, 'agents-digest.json');
+  if (!existsSync(file)) {
+    return [err('agents-digest.json not found — regenerate: node generate-agents.mjs --digest . > agents-digest.json')];
+  }
+  let expected;
+  try {
+    expected = computeAgentDigests(root);
+  } catch (e) {
+    return [err(`agents-digest.json: cannot recompute digests: ${e.message}`)];
+  }
+  let actual;
+  try {
+    actual = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    return [err(`agents-digest.json is not parseable JSON: ${e.message}`)];
+  }
+  const changed = Object.keys(expected.agents).filter((id) => actual.agents?.[id] !== expected.agents[id]);
+  const extra = Object.keys(actual.agents ?? {}).filter((id) => !(id in expected.agents));
+  if (changed.length || extra.length) {
+    const sample = [...changed, ...extra].slice(0, 4).join(', ');
+    return [err(`agents-digest.json out of date (${changed.length + extra.length} agent(s): ${sample}) — regenerate: node generate-agents.mjs --digest . > agents-digest.json`)];
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -307,12 +339,14 @@ function run() {
   const routes = checkRoutes(root, chains.chains);
   const contract = checkContract(root);
   const conductor = checkConductor(root);
+  const digest = checkDigest(root);
 
   const areas = [
     [AREA_CHAINS, chains.findings, `${chains.personas.length} personas`],
     [AREA_ROUTES, routes.findings, `${routes.routes} routes`],
     [AREA_CONTRACT, contract, ''],
     [AREA_CONDUCTOR, conductor, ''],
+    [AREA_DIGEST, digest, ''],
   ];
 
   let n = 0;
@@ -326,7 +360,7 @@ function run() {
     if (list.length === 0) console.log(`OK ${area}${detail ? ` (${detail})` : ''}`);
   }
 
-  const errors = (chains.findings.length + routes.findings.length + contract.length + conductor.length) -
+  const errors = (chains.findings.length + routes.findings.length + contract.length + conductor.length + digest.length) -
     areas.reduce((acc, [, list]) => acc + list.filter((f) => f.level === 'WARN').length, 0);
   const warnings = areas.reduce((acc, [, list]) => acc + list.filter((f) => f.level === 'WARN').length, 0);
 
