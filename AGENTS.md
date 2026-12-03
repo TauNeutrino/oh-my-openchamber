@@ -11,7 +11,7 @@ die dieses Repo beim Build als Wert bündelt und Updates pro Projekt einspielt.
 - **Dieses Repo (1):** Inhalt — Doctrine/Skill/Generator/Harness. Änderungen hier steuern das Routing-Verhalten.
 - **Extension-Repo (2): TauNeutrino/oh-my-openchamber-extention** — Verteil- und Verwaltungsapparat (Panel + Service). Enthält keine eigene Doctrine.
 - Build-Kopplung: `omoc-extension/build.mjs` kopiert dieses Repo (env `PACK_REPO`, default `../openchamber-orchestration`) nach `service/pack/`.
-- **Self-managed Agents:** generierte Agent-Dateien gehören dem User (Modelle/Prompts nur über die Extension-UI). `generate-agents.mjs` überschreibt nie; `--refresh` erneuert nur die Doctrine-Abschnitte und erhält Frontmatter + `<!-- custom:begin -->`-Blöcke.
+- **Self-managed Agents:** generierte Agent-Dateien gehören dem User (Modelle/Prompts nur über die Extension-UI). `generate-agents.mjs` überschreibt nie bestehende Dateien; `--refresh` erneuert Doctrine-Abschnitte und das pack-owned Frontmatter (description, mode, permissions, doctrine-sha256, pack-version) und erhält Modell, eigene Frontmatter-Keys und `<!-- custom:begin -->`-Blöcke.
 
 ## Release-Prozess (bindend)
 
