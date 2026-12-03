@@ -27,37 +27,49 @@ if (existsSync(join(packDst, "chains.json"))) {
   cpSync(join(src, "chains.json"), join(packDst, "chains.json"));
 }
 cpSync(join(src, "skills", "model-chains"), join(target, ".opencode", "skills", "model-chains"), { recursive: true });
-cpSync(join(src, "conductor.md"), join(agentsDst, "conductor.md"));
 
-// Pin the installed conductor to its chains.json rung. Without a `model:` in
-// frontmatter the session falls back to the account's default/recents model —
-// a random free-tier model that does not carry the doctrine. The conductor is a
-// behavior-critical chain and must run on its first rung.
-try {
-  const chains = JSON.parse(readFileSync(join(packDst, "chains.json"), "utf8"));
-  const rung = Array.isArray(chains.conductor) ? chains.conductor[0] : null;
-  if (typeof rung === "string" && /^[\w.-]+\/[\w.-]+(#\w+)?$/.test(rung)) {
-    const conductorPath = join(agentsDst, "conductor.md");
-    let md = readFileSync(conductorPath, "utf8");
-    const headEnd = md.indexOf("\n---", 4);
-    const head = md.slice(0, headEnd < 0 ? undefined : headEnd);
-    if (/^model:\s*\S/m.test(head)) {
-      md = md.replace(/^model:\s*\S.*$/m, `model: ${rung}`);
-    } else {
-      md = md.replace(/^---\n/, `---\nmodel: ${rung}\n`);
+// conductor.md is a self-managed agent file: the user curates its prompt content
+// and model (via the OpenChamber extension UI). Copy it only on first install —
+// never overwrite an existing one. When creating it fresh, pin its model to the
+// chains.json rung so it does not fall back to a random default model.
+const conductorDst = join(agentsDst, "conductor.md");
+if (existsSync(conductorDst)) {
+  console.log("Preserved existing conductor.md (self-managed agent file)");
+} else {
+  cpSync(join(src, "conductor.md"), conductorDst);
+  try {
+    const chains = JSON.parse(readFileSync(join(packDst, "chains.json"), "utf8"));
+    const rung = Array.isArray(chains.conductor) ? chains.conductor[0] : null;
+    if (typeof rung === "string" && /^[\w.-]+\/[\w.-]+(#\w+)?$/.test(rung)) {
+      let md = readFileSync(conductorDst, "utf8");
+      const headEnd = md.indexOf("\n---", 4);
+      const head = md.slice(0, headEnd < 0 ? undefined : headEnd);
+      if (/^model:\s*\S/m.test(head)) {
+        md = md.replace(/^model:\s*\S.*$/m, `model: ${rung}`);
+      } else {
+        md = md.replace(/^---\n/, `---\nmodel: ${rung}\n`);
+      }
+      writeFileSync(conductorDst, md);
+      console.log(`Created conductor.md with model pinned to chains rung: ${rung}`);
     }
-    writeFileSync(conductorPath, md);
-    console.log(`Conductor model pinned to chains rung: ${rung}`);
+  } catch {
+    // chains.json missing/unparsable in a partially installed project: leave unpinned
   }
-} catch {
-  // chains.json missing/unparsable in a partially installed project: leave unpinned
 }
 
-const generatedAgents = generateAgents(target);
+// Persona agents are self-managed too: generate-agents.mjs creates only missing
+// agent files and never overwrites existing (curated) ones.
+const { created, untouched } = generateAgents(target);
 
 console.log(`\nInstalled into ${join(target, ".opencode")}`);
 console.log("Pack resources: .opencode/oh-my-openchamber/");
 console.log("Selectable agent: .opencode/agents/conductor.md");
-console.log("Generated persona agents: .opencode/agents/");
-for (const agent of generatedAgents) console.log(`  - ${agent}`);
+if (created.length > 0) {
+  console.log(`Created persona agents (${created.length}): .opencode/agents/`);
+  for (const agent of created) console.log(`  + ${agent}`);
+}
+if (untouched.length > 0) {
+  console.log(`Preserved existing persona agents (${untouched.length}, self-managed — models via the OpenChamber extension UI):`);
+  for (const agent of untouched) console.log(`  = ${agent}`);
+}
 console.log('Start a session with the "conductor" agent, then "make this session a Lead".');

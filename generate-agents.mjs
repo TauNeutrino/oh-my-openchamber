@@ -12,9 +12,14 @@
 // The agent model is the first rung of the resolved chain (variant chain if
 // present, else the persona default), taken from chains.json at generation time.
 //
+// Self-managed doctrine: generated agent files are canonical once created — the
+// user curates their prompt content and changes their model (via the OpenChamber
+// extension UI). This script therefore NEVER overwrites an existing agent file;
+// it only creates agent files that are still missing (bootstrap/first install).
+//
 // Importable (`import { generateAgents } from "./generate-agents.mjs"`) and CLI:
 //   node generate-agents.mjs <projectDir>
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -63,7 +68,9 @@ function deriveAgents(personas) {
 
 /**
  * Generate persona agent files for an installed oh-my-openchamber pack.
- * Returns the list of generated agent names (without .md).
+ * Existing agent files are never overwritten (they are self-managed, curated by
+ * the user); only missing agent files are created.
+ * Returns `{ created, untouched }` — agent names (without .md) per bucket.
  */
 export function generateAgents(projectDir) {
   const packDir = join(resolve(projectDir), ".opencode", "oh-my-openchamber");
@@ -85,12 +92,19 @@ export function generateAgents(projectDir) {
     throw new Error(`generate-agents: cannot read ${join(packDir, "personas")}: ${err.message}`);
   }
 
-  const generated = [];
+  const created = [];
+  const untouched = [];
   for (const { persona, variant } of deriveAgents(personas)) {
     const agentId = variant ? `${persona}-${variant}` : persona;
     const personaFile = `${persona}.md`;
     if (!personaFiles.has(personaFile)) {
       console.warn(`generate-agents: missing persona file ${personaFile} — agent "${agentId}" skipped.`);
+      continue;
+    }
+
+    const agentPath = join(agentsDir, `${agentId}.md`);
+    if (existsSync(agentPath)) {
+      untouched.push(agentId);
       continue;
     }
 
@@ -141,10 +155,10 @@ export function generateAgents(projectDir) {
 
     const content = [frontmatter, "", heading, "", sections.join("\n\n"), "", footer, ""].join("\n");
 
-    writeFileSync(join(agentsDir, `${agentId}.md`), content, "utf8");
-    generated.push(agentId);
+    writeFileSync(agentPath, content, "utf8");
+    created.push(agentId);
   }
-  return generated;
+  return { created, untouched };
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("generate-agents.mjs")) {
@@ -153,7 +167,8 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
     console.error("Usage: node generate-agents.mjs <projectDir>");
     process.exit(1);
   }
-  const agents = generateAgents(projectDir);
-  console.log(`Generated ${agents.length} persona agents into ${join(resolve(projectDir), ".opencode", "agents")}:`);
-  for (const agent of agents) console.log(`  - ${agent}`);
+  const { created, untouched } = generateAgents(projectDir);
+  console.log(`Persona agents in ${join(resolve(projectDir), ".opencode", "agents")} — created ${created.length}, left untouched ${untouched.length} (existing files are self-managed and never overwritten):`);
+  for (const agent of created) console.log(`  + created: ${agent}`);
+  for (const agent of untouched) console.log(`  = preserved: ${agent}`);
 }

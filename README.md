@@ -42,11 +42,16 @@ git clone https://github.com/TauNeutrino/oh-my-openchamber
 node oh-my-openchamber/install.mjs /path/to/your/project
 ```
 
-Model chains live in `chains.json` — edit the rungs to the providers you actually have.
+Model chains live in `chains.json` — it documents the chains and fallback rungs
+per route (reference, not runtime configuration).
 
 **Update:** `git pull` this repository, then re-run `node install.mjs /path/to/your/project`.
-The update refreshes conductor, personas, protocols, templates, routes, the skill and the
-generated persona agents — your existing `chains.json` is preserved as project configuration. The installer also generates the seven personas as dispatchable subagents under `.opencode/agents/` (one file per route, models resolved from `chains.json` at install time).
+The update refreshes persona doctrine, protocols, templates, routes and the skill, and
+creates persona agent files under `.opencode/agents/` only where they are still missing —
+existing (curated) agent files and an existing `conductor.md` are self-managed and left
+untouched. Your existing `chains.json` is likewise preserved as project configuration.
+Agent models are managed by the user via the OpenChamber extension panel "oMoC Pack
+Manager"; `chains.json` serves as documentation of the model chains and fallbacks.
 
 ## Status
 
