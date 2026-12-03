@@ -25,6 +25,33 @@ import { join, resolve } from "node:path";
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
+ * Skill permissions baked into generated agent frontmatter (OpenCode V2 list
+ * form — map form makes OpenCode silently skip the file). Rules run in order,
+ * last matching rule wins: deny every skill, then re-allow the exceptions.
+ * Personas without an entry keep the default (all skills allowed).
+ */
+const AGENT_SKILL_PERMISSIONS = {
+  seeker: [
+    { action: "skill", resource: "*", effect: "deny" },
+    { action: "skill", resource: "codegraph", effect: "allow" },
+  ],
+};
+
+/** YAML lines for an agent's skill permissions, or [] when unrestricted. */
+function skillPermissionsYaml(agentId) {
+  const rules = AGENT_SKILL_PERMISSIONS[agentId];
+  if (!Array.isArray(rules) || rules.length === 0) return [];
+  return [
+    "permissions:",
+    ...rules.flatMap((r) => [
+      `  - action: ${r.action}`,
+      `    resource: ${JSON.stringify(r.resource)}`,
+      `    effect: ${r.effect}`,
+    ]),
+  ];
+}
+
+/**
  * Extract the content of a `## <heading>` section from markdown, up to the
  * next `## ` heading or EOF. Returns null (and lets the caller warn) when the
  * heading is not found.
@@ -148,6 +175,7 @@ export function generateAgents(projectDir) {
       `description: ${persona}${variant ? ` ${variant}` : ""} — oh-my-openchamber persona agent (model from chains.json rung at generation time)`,
       "mode: subagent",
       `model: ${JSON.stringify(model)}`,
+      ...skillPermissionsYaml(agentId),
       ...(packVersion ? [`pack-version: ${packVersion}`] : []),
       "---",
     ].join("\n");
@@ -271,6 +299,7 @@ export function refreshAgents(projectDir) {
         `description: ${persona}${variant ? ` ${variant}` : ""} — oh-my-openchamber persona agent (model from chains.json rung at generation time)`,
         "mode: subagent",
         `model: ${JSON.stringify(model)}`,
+        ...skillPermissionsYaml(agentId),
         ...(packVersion ? [`pack-version: ${packVersion}`] : []),
         "---",
       ].join("\n");

@@ -28,6 +28,7 @@ if (existsSync(join(packDst, "chains.json"))) {
   cpSync(join(src, "chains.json"), join(packDst, "chains.json"));
 }
 cpSync(join(src, "skills", "model-chains"), join(target, ".opencode", "skills", "model-chains"), { recursive: true });
+cpSync(join(src, "skills", "codegraph"), join(target, ".opencode", "skills", "codegraph"), { recursive: true });
 
 const packVersion = (() => {
   try {

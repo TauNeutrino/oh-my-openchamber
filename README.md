@@ -11,6 +11,7 @@ Where [OmO](https://omo.dev) built its own orchestration machine, oh-my-opencham
 - **One law:** no state transition without evidence. Workers write immutable evidence files; the conductor writes summary + path.
 - **Seven personas:** `seeker`, `worker` (quick/low/high/deep tier overlays), `artist`, `writer`, `academic`, `architect`, `inspector` (plan-review/execution-review overlays), installed both as doctrine files and as thin dispatchable subagents whose models are resolved from `chains.json` at install time. No model ids live in persona files; `chains.json` resolves them per route.
 - **Routing metadata:** `routes.md` holds selection gates separately from persona doctrine; routes may carry task-specific `skills`, and every worker returns through `templates/return-contract.md`.
+- **Skills:** the pack ships `skills/model-chains` (conductor) and `skills/codegraph` (research). The generated `seeker` agent carries a skill permission: every skill denied except `codegraph`.
 - **Four state protocols:** `draft`, `approved`, `running`, `completion`. Planning and execution are phases of one work order, not separate skills.
 - **Autonomy:** execution runs in the conductor's own session — no goal mode, no continuation session (ADR-0002). The continuation rule and the work order carry the state; humans are involved only for risk, unresolved blockers, or completion.
 
