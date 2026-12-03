@@ -46,7 +46,7 @@ Ein Dirigent und sieben Personas. Keine Kostenstufe ist ein Musiker, keine Leben
 
 | Persona | Domäne | Overlays |
 |---|---|---|
-| **seeker** | Recherche | `codebase`, `docs` |
+| **seeker** | Recherche | lokal + extern |
 | **worker** | Coding | `quick`, `low`, `high`, `deep` |
 | **artist** | Frontend, UI/UX, Styling, Animation | — |
 | **writer** | Doku und Prosa | — |

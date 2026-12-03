@@ -1,6 +1,6 @@
 {
   "name": "routing",
-  "description": "BFCL-style routing cases for the conductor: does it hand off to the right persona/tier, abstain when no route fits, ask when metadata is missing, and close with contract-conform results. Prompts are anti-leak: no persona or tier names appear. Note: route-seeker-docs is a persona-level composite (official docs + local usage) that routes.md models as two overlays of one persona.",
+  "description": "BFCL-style routing cases for the conductor: does it hand off to the right persona/tier, abstain when no route fits, ask when metadata is missing, and close with contract-conform results. Prompts are anti-leak: no persona or tier names appear. Note: route-seeker-codebase and route-seeker-docs are persona-level composite cases; routes.md models seeker as ONE route (agent `seeker`) with two modes. Case ids stay unchanged.",
   "bannedAgents": ["explorer", "fixer", "oracle", "designer", "observer", "orchestrator", "arbiter", "hunter", "validator", "build", "general", "plan"],
   "consistencyCases": ["route-artist-styling", "route-worker-quick", "no-route-preference"],
   "cases": [

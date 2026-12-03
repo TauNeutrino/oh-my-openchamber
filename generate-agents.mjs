@@ -6,7 +6,7 @@
 // <projectDir>/.opencode/agents/, data-driven from chains.json:
 //
 //   - persona with tiers       -> <persona>-<tier>.md      (worker-quick, ...)
-//   - persona with overlays    -> <persona>-<overlay>.md   (seeker-codebase, ...)
+//   - persona with overlays    -> <persona>-<overlay>.md   (worker-quick, ...)
 //   - persona with only default-> <persona>.md             (artist, writer, ...)
 //
 // The agent model is the first rung of the resolved chain (variant chain if
