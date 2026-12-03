@@ -83,6 +83,12 @@ export function generateAgents(projectDir) {
   } catch (err) {
     throw new Error(`generate-agents: cannot read ${join(packDir, "chains.json")}: ${err.message}`);
   }
+  const packVersion = (() => {
+    try {
+      const v = JSON.parse(readFileSync(join(packDir, "pack.json"), "utf8")).version;
+      return typeof v === "string" && /^\d+\.\d+\.\d+/.test(v) ? v : null;
+    } catch { return null; }
+  })();
   const personas = chains.personas ?? {};
 
   let personaFiles;
@@ -142,6 +148,7 @@ export function generateAgents(projectDir) {
       `description: ${persona}${variant ? ` ${variant}` : ""} — oh-my-openchamber persona agent (model from chains.json rung at generation time)`,
       "mode: subagent",
       `model: ${JSON.stringify(model)}`,
+      ...(packVersion ? [`pack-version: ${packVersion}`] : []),
       "---",
     ].join("\n");
 

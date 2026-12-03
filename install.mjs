@@ -19,6 +19,7 @@ cpSync(join(src, "protocols"), join(packDst, "protocols"), { recursive: true });
 cpSync(join(src, "templates"), join(packDst, "templates"), { recursive: true });
 cpSync(join(src, "routes.md"), join(packDst, "routes.md"));
 cpSync(join(src, "generate-agents.mjs"), join(packDst, "generate-agents.mjs"));
+cpSync(join(src, "pack.json"), join(packDst, "pack.json"));
 // chains.json is per-project configuration (the models this project actually has).
 // Updates must never clobber it; ship the repo default only on first install.
 if (existsSync(join(packDst, "chains.json"))) {
@@ -27,6 +28,13 @@ if (existsSync(join(packDst, "chains.json"))) {
   cpSync(join(src, "chains.json"), join(packDst, "chains.json"));
 }
 cpSync(join(src, "skills", "model-chains"), join(target, ".opencode", "skills", "model-chains"), { recursive: true });
+
+const packVersion = (() => {
+  try {
+    const v = JSON.parse(readFileSync(join(packDst, "pack.json"), "utf8")).version;
+    return typeof v === "string" && /^\d+\.\d+\.\d+/.test(v) ? v : null;
+  } catch { return null; }
+})();
 
 // conductor.md is a self-managed agent file: the user curates its prompt content
 // and model (via the OpenChamber extension UI). Copy it only on first install —
@@ -38,10 +46,11 @@ if (existsSync(conductorDst)) {
 } else {
   cpSync(join(src, "conductor.md"), conductorDst);
   try {
+    let md = readFileSync(conductorDst, "utf8");
+    if (packVersion) md = md.replace(/^---\n/, `---\npack-version: ${packVersion}\n`);
     const chains = JSON.parse(readFileSync(join(packDst, "chains.json"), "utf8"));
     const rung = Array.isArray(chains.conductor) ? chains.conductor[0] : null;
     if (typeof rung === "string" && /^[\w.-]+\/[\w.-]+(#\w+)?$/.test(rung)) {
-      let md = readFileSync(conductorDst, "utf8");
       const headEnd = md.indexOf("\n---", 4);
       const head = md.slice(0, headEnd < 0 ? undefined : headEnd);
       if (/^model:\s*\S/m.test(head)) {
@@ -51,6 +60,8 @@ if (existsSync(conductorDst)) {
       }
       writeFileSync(conductorDst, md);
       console.log(`Created conductor.md with model pinned to chains rung: ${rung}`);
+    } else if (packVersion) {
+      writeFileSync(conductorDst, md);
     }
   } catch {
     // chains.json missing/unparsable in a partially installed project: leave unpinned
